@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#090d16">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>FitTrack Pro - Mobile Fitness Tracker</title>
+  
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/styles.css">
+  
+  <!-- Chart.js for interactive mobile analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="mobile-app-shell">
+    
+    <!-- Top Mobile App Header -->
+    <header class="mobile-header">
+      <div class="brand-mobile">
+        <div class="brand-icon-mobile">
+          <svg viewBox="0 0 24 24">
+            <path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7z"/>
+          </svg>
+        </div>
+        <div class="brand-title-mobile">FitTrack Pro</div>
+      </div>
+      <div class="header-actions">
+        <div class="today-date" id="todayDateText">Today</div>
+      </div>
+    </header>
+
+    <!-- Main Mobile Content Area -->
+    <main class="main-content">
+      
+      <!-- PWA Install Banner (Shown if installable) -->
+      <div class="pwa-banner" id="pwaInstallBanner" style="display: none;">
+        <div class="pwa-banner-text">
+          <strong>Install Mobile App</strong><br>Add FitTrack Pro to your home screen for quick access.
+        </div>
+        <button class="btn-primary" id="pwaInstallBtn" style="padding: 0.4rem 0.8rem; font-size: 0.78rem;">Install</button>
+      </div>
+
+      <!-- TAB 1: DASHBOARD -->
+      <div class="tab-view active" id="tabDashboard">
+        
+        <!-- Today Top Stats Grid -->
+        <div class="mobile-stats-grid">
+          <div class="m-stat-card">
+            <div class="m-stat-top">
+              <span class="m-stat-label">Steps Today</span>
+              <div class="m-stat-icon cyan">👟</div>
+            </div>
+            <div class="m-stat-value" id="statTodaySteps">0</div>
+          </div>
+
+          <div class="m-stat-card">
+            <div class="m-stat-top">
+              <span class="m-stat-label">Calories Burned</span>
+              <div class="m-stat-icon fire">🔥</div>
+            </div>
+            <div class="m-stat-value" id="statTodayCalories">0</div>
+          </div>
+
+          <div class="m-stat-card">
+            <div class="m-stat-top">
+              <span class="m-stat-label">Active Time</span>
+              <div class="m-stat-icon emerald">⏱️</div>
+            </div>
+            <div class="m-stat-value"><span id="statTodayActiveMin">0</span> <small style="font-size: 0.8rem;">mins</small></div>
+          </div>
+
+          <div class="m-stat-card">
+            <div class="m-stat-top">
+              <span class="m-stat-label">Water Intake</span>
+              <div class="m-stat-icon purple">💧</div>
+            </div>
+            <div class="m-stat-value" id="statTodayWater">0L</div>
+          </div>
+        </div>
+
+        <!-- Quick Action Chips -->
+        <div class="quick-chips-row">
+          <button class="chip-btn" id="quickAddWaterBtn">💧 +250ml Water</button>
+          <button class="chip-btn" id="quickAddStepsBtn">👟 +1,000 Steps</button>
+          <button class="chip-btn" id="openStepsModalBtn">✏️ Log Steps</button>
+        </div>
+
+        <!-- Daily Target Progress Rings Card -->
+        <div class="m-card">
+          <div class="m-card-title">
+            <span>Daily Goal Rings</span>
+            <small style="color: var(--text-secondary); font-weight: normal; font-size: 0.78rem;">Today's Target</small>
+          </div>
+          
+          <div class="m-rings-grid">
+            
+            <!-- Steps Ring -->
+            <div class="m-ring-card">
+              <div class="m-ring-wrapper">
+                <svg viewBox="0 0 100 100">
+                  <circle class="m-ring-bg" cx="50" cy="50" r="40"/>
+                  <circle class="m-ring-circle" id="ringCircle_steps" cx="50" cy="50" r="40"/>
+                </svg>
+                <div class="m-ring-center">
+                  <span class="m-ring-percent" id="ringPercent_steps">0%</span>
+                  <span class="m-ring-sub">Steps</span>
+                </div>
+              </div>
+              <div class="m-ring-name">Daily Steps</div>
+              <div class="m-ring-desc" id="ringDesc_steps">0 / 10,000</div>
+            </div>
+
+            <!-- Calories Ring -->
+            <div class="m-ring-card">
+              <div class="m-ring-wrapper">
+                <svg viewBox="0 0 100 100">
+                  <circle class="m-ring-bg" cx="50" cy="50" r="40"/>
+                  <circle class="m-ring-circle" id="ringCircle_calories" cx="50" cy="50" r="40"/>
+                </svg>
+                <div class="m-ring-center">
+                  <span class="m-ring-percent" id="ringPercent_calories">0%</span>
+                  <span class="m-ring-sub">kcal</span>
+                </div>
+              </div>
+              <div class="m-ring-name">Calories</div>
+              <div class="m-ring-desc" id="ringDesc_calories">0 / 650</div>
+            </div>
+
+            <!-- Active Mins Ring -->
+            <div class="m-ring-card">
+              <div class="m-ring-wrapper">
+                <svg viewBox="0 0 100 100">
+                  <circle class="m-ring-bg" cx="50" cy="50" r="40"/>
+                  <circle class="m-ring-circle" id="ringCircle_active" cx="50" cy="50" r="40"/>
+                </svg>
+                <div class="m-ring-center">
+                  <span class="m-ring-percent" id="ringPercent_active">0%</span>
+                  <span class="m-ring-sub">mins</span>
+                </div>
+              </div>
+              <div class="m-ring-name">Active Mins</div>
+              <div class="m-ring-desc" id="ringDesc_active">0 / 60</div>
+            </div>
+
+            <!-- Water Intake Ring -->
+            <div class="m-ring-card">
+              <div class="m-ring-wrapper">
+                <svg viewBox="0 0 100 100">
+                  <circle class="m-ring-bg" cx="50" cy="50" r="40"/>
+                  <circle class="m-ring-circle" id="ringCircle_water" cx="50" cy="50" r="40"/>
+                </svg>
+                <div class="m-ring-center">
+                  <span class="m-ring-percent" id="ringPercent_water">0%</span>
+                  <span class="m-ring-sub">Water</span>
+                </div>
+              </div>
+              <div class="m-ring-name">Water Intake</div>
+              <div class="m-ring-desc" id="ringDesc_water">0 / 3000 ml</div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Weekly Steps & Calories Analytics Chart -->
+        <div class="m-card">
+          <div class="m-card-title">Weekly Steps & Calories</div>
+          <div class="m-chart-box">
+            <canvas id="weeklyComboChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Workout Types Distribution Chart -->
+        <div class="m-card">
+          <div class="m-card-title">Workout Types Breakdown</div>
+          <div class="m-chart-box">
+            <canvas id="workoutDonutChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Weekly Active Minutes Trend -->
+        <div class="m-card">
+          <div class="m-card-title">Weekly Active Minutes Trend</div>
+          <div class="m-chart-box">
+            <canvas id="activeMinutesChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Recent Workouts -->
+        <div class="m-card">
+          <div class="m-card-title">
+            <span>Recent Activities</span>
+          </div>
+          <div class="activity-card-list" id="recentActivityList">
+            <!-- Dynamic recent activity items inserted here -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- TAB 2: LOG WORKOUT -->
+      <div class="tab-view" id="tabLog">
+        <div class="m-card">
+          <div class="m-card-title">Log New Workout</div>
+          
+          <form id="logWorkoutForm">
+            <div class="form-group">
+              <label class="form-label">Exercise Type</label>
+              <select class="form-control" id="workoutTypeSelect" required>
+                <option value="Running">🏃 Running</option>
+                <option value="Weightlifting">🏋️ Weightlifting / Gym</option>
+                <option value="Cycling">🚴 Cycling</option>
+                <option value="Swimming">🏊 Swimming</option>
+                <option value="Yoga">🧘 Yoga / Stretching</option>
+                <option value="Walking">🚶 Walking</option>
+                <option value="HIIT">⚡ HIIT Cardio</option>
+                <option value="Boxing">🥊 Boxing</option>
+                <option value="Pilates">🤸 Pilates</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Workout Title</label>
+              <input type="text" class="form-control" id="workoutTitleInput" placeholder="e.g. 5K Trail Run or Arm Day">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Duration (mins)</label>
+                <input type="number" class="form-control" id="workoutDurationInput" value="30" min="1" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Calories Burned (kcal)</label>
+                <input type="number" class="form-control" id="workoutCaloriesInput" value="300" min="0" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Distance (km, optional)</label>
+                <input type="number" step="0.1" class="form-control" id="workoutDistanceInput" placeholder="0.0">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Intensity Level</label>
+                <select class="form-control" id="workoutIntensitySelect">
+                  <option value="Moderate">Moderate</option>
+                  <option value="Low">Low</option>
+                  <option value="High">High</option>
+                  <option value="Extreme">Extreme</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Date</label>
+              <input type="date" class="form-control" id="workoutDateInput" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Notes & Summary</label>
+              <textarea class="form-control" id="workoutNotesInput" placeholder="How did the workout feel? PB or milestone details..."></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary btn-block">Save Workout Log</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TAB 3: ACTIVITY HISTORY -->
+      <div class="tab-view" id="tabHistory">
+        <div class="m-card">
+          <div class="m-card-title">Activity History</div>
+          
+          <!-- Search -->
+          <div class="form-group">
+            <input type="text" class="form-control" id="historySearchInput" placeholder="🔍 Search activity logs...">
+          </div>
+
+          <!-- Filter Chips -->
+          <div class="quick-chips-row" style="margin-bottom: 1.25rem;">
+            <button class="chip-btn filter-pill active" data-filter="all">All</button>
+            <button class="chip-btn filter-pill" data-filter="Running">Running</button>
+            <button class="chip-btn filter-pill" data-filter="Weightlifting">Gym</button>
+            <button class="chip-btn filter-pill" data-filter="Cycling">Cycling</button>
+            <button class="chip-btn filter-pill" data-filter="Swimming">Swimming</button>
+            <button class="chip-btn filter-pill" data-filter="Yoga">Yoga</button>
+            <button class="chip-btn filter-pill" data-filter="Walking">Walking</button>
+          </div>
+
+          <!-- List -->
+          <div class="activity-card-list" id="fullActivityHistoryList">
+            <!-- Full activity items rendered here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: GOALS & SETTINGS -->
+      <div class="tab-view" id="tabGoals">
+        <div class="m-card">
+          <div class="m-card-title">Daily Targets & Goals</div>
+          
+          <form id="saveGoalsForm">
+            <div class="form-group">
+              <label class="form-label">Daily Steps Goal</label>
+              <input type="number" class="form-control" id="goalInputSteps" value="10000" min="1000" step="500">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Daily Calorie Burn Target (kcal)</label>
+              <input type="number" class="form-control" id="goalInputCalories" value="650" min="100" step="50">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Daily Active Minutes Goal</label>
+              <input type="number" class="form-control" id="goalInputActiveMin" value="60" min="10" step="5">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Daily Water Intake Target (ml)</label>
+              <input type="number" class="form-control" id="goalInputWater" value="3000" min="500" step="250">
+            </div>
+
+            <button type="submit" class="btn-primary btn-block">Update Target Goals</button>
+          </form>
+        </div>
+
+        <!-- Data Backup & Restore Card -->
+        <div class="m-card">
+          <div class="m-card-title">Data Backup & Restore</div>
+          <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">Export your complete fitness records to JSON or restore from a backup.</p>
+          
+          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <button class="btn-secondary" id="exportDataBtn">📥 Export JSON Backup</button>
+            
+            <label class="btn-secondary" style="cursor: pointer; text-align: center;">
+              📤 Import JSON Backup
+              <input type="file" id="importFileInput" accept=".json" style="display: none;">
+            </label>
+
+            <button class="btn-secondary btn-danger" id="resetDataBtn" style="margin-top: 0.5rem;">🔄 Reset to Sample Data</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Floating Action Button (+) -->
+    <button class="fab-btn" id="fabAddBtn" title="Log Workout">
+      <svg viewBox="0 0 24 24">
+        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+      </svg>
+    </button>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="tabDashboard">
+        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        <span>Home</span>
+      </button>
+
+      <button class="nav-item" data-tab="tabLog">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+        <span>Log</span>
+      </button>
+
+      <button class="nav-item" data-tab="tabHistory">
+        <svg viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+        <span>History</span>
+      </button>
+
+      <button class="nav-item" data-tab="tabGoals">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        <span>Goals</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Sheet Modal: Quick Log Workout Sheet -->
+    <div class="bottom-sheet-overlay" id="sheetLogModal">
+      <div class="bottom-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3>Quick Log Activity</h3>
+          <button class="sheet-close" id="closeLogSheetBtn">&times;</button>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 1rem;">Use the Log tab for full options or save directly here.</p>
+      </div>
+    </div>
+
+    <!-- Bottom Sheet Modal: Manual Steps Logger Sheet -->
+    <div class="bottom-sheet-overlay" id="sheetStepsModal">
+      <div class="bottom-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h3>Update Daily Steps</h3>
+          <button class="sheet-close" id="closeStepsSheetBtn">&times;</button>
+        </div>
+        <form id="logStepsForm">
+          <div class="form-group">
+            <label class="form-label">Total Step Count Today</label>
+            <input type="number" class="form-control" id="manualStepsInput" placeholder="e.g. 10450" required>
+          </div>
+          <button type="submit" class="btn-primary btn-block">Save Step Count</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+  </div>
+
+  <!-- App Scripts -->
+  <script src="js/storage.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
